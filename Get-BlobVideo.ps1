@@ -5,6 +5,7 @@
     .\Get-BlobVideo.ps1 `
       -M3U8 "https://api.exaple.com/.../1234.m3u8" `
       -Referer "https://exaple.com/.../" `
+      -Index 1
       -CookiesTxt ".\cookies.txt"
 #>
 
@@ -15,9 +16,10 @@ param(
 
   [Parameter(Mandatory=$true)]
   [string]$Referer,
+  
+  [int]$Index,
 
-  [Parameter(Mandatory=$true)]
-  [string]$CookiesTxt,
+  [string]$CookiesTxt = "./cookies.txt",
 
   [string]$OutDir = "./videos/"
 )
@@ -92,7 +94,7 @@ if ($title) {
   $title = Sanitize $title
   if ($title) {
     Write-Host "✔ Using scraped title for output: $title"
-    $outTemplate = "$title.%(ext)s"
+    $outTemplate = "$Index. $title.%(ext)s"
   }
 }
 
