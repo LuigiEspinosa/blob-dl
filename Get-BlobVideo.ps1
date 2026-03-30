@@ -91,30 +91,30 @@ $outTemplate = "%(title)s.%(ext)s"
 # Try to scrape nicer title from Referer
 $title = Get-ScrapedTitle $Referer
 if ($title) {
-  $title = Sanitize $title
-  if ($title) {
-    Write-Host "✔ Using scraped title for output: $title"
-    $outTemplate = "$Index. $title.%(ext)s"
-  }
+    $title = Sanitize $title
+    if ($title) {
+        # Use plain ASCII to avoid encoding issues
+        Write-Host "Using scraped title for output: $title"
+        $outTemplate = "{0}. {1}.%(ext)s" -f $Index, $title
+    }
 }
 
 $authArgs = Get-AuthArgs
 $common = @(
-  "--no-warnings",
-  "--restrict-filenames",
-  "-N","8",
-  "--concurrent-fragments","8",
-  "--retries","10",
-  "--throttled-rate","100K",
-  "--progress",
-  "-o", (Join-Path $OutDir $outTemplate),
-  "-f", "bv*+ba/b",
-  "--merge-output-format","mkv",
-  "--remux-video","mp4"
+    "--no-warnings",
+    "--restrict-filenames",
+    "-N", "8",
+    "--concurrent-fragments", "8",
+    "--retries", "10",
+    "--throttled-rate", "100K",
+    "--progress",
+    "-o", (Join-Path $OutDir $outTemplate),
+    "-f", "bv*+ba/b",
+    "--merge-output-format", "mkv",
+    "--remux-video", "mp4"
 ) + $authArgs
 
 # Always download from the provided M3U8
 $args = $common + (Add-HeaderArgs $Referer) + @($M3U8)
 yt-dlp @args
-
 exit $LASTEXITCODE
